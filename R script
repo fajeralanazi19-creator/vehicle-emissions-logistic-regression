@@ -1,0 +1,33 @@
+# Vehicle Carbon Emissions Logistic Regression 
+
+# 1. Load data
+# Update the filename below to match your CSV inside the data/ folder
+data <- read.csv("data/your_dataset.csv", stringsAsFactors = FALSE)
+
+# 2. Create binary response variable (1 = above median CO2 emissions, 0 = at/below median)
+median_co2 <- median(data$CO2_EMISSIONS, na.rm = TRUE)
+data$HighEmission <- ifelse(data$CO2_EMISSIONS > median_co2, 1, 0)
+data$HighEmission <- factor(data$HighEmission, levels = c(0, 1))
+
+table(data$HighEmission)
+
+# 3. Fit logistic regression model
+model <- glm(
+  HighEmission ~ ENGINE_SIZE + CYLINDERS + FUEL_CONSUMPTION,
+  data = data,
+  family = binomial
+)
+
+summary(model)
+
+# 4. Odds ratios and predicted probabilities
+exp(coef(model))
+
+prob <- predict(model, type = "response")
+head(prob)
+
+pred <- ifelse(prob > 0.5, 1, 0)
+table(Predicted = pred, Actual = data$HighEmission)
+
+mean(pred == as.numeric(as.character(data$HighEmission)))
+
